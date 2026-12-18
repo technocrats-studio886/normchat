@@ -82,6 +82,8 @@ if [[ -n "$("${COMPOSE[@]}" ps -a -q postgres 2>/dev/null)" ]]; then
   until "${COMPOSE[@]}" exec -T postgres pg_isready -U "${DB_USERNAME:-normchat}" >/dev/null 2>&1; do sleep 1; done
   "${COMPOSE[@]}" exec -T postgres pg_dump -U "${DB_USERNAME:-normchat}" -d "${DB_DATABASE:-normchat}" > "$BACKUP_FILE"
   log "Backup database tersimpan: ${BACKUP_FILE}"
+  # Dump berisi seluruh data pengguna: simpan 10 terbaru saja (keputusan user 24 Nov 2026).
+  ls -1t "${BACKUP_DIR:?}" | tail -n +11 | while read -r old; do rm -f -- "${BACKUP_DIR:?}/${old:?}"; done
 else
   log "Service postgres belum ada; skip backup."
 fi
